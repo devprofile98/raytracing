@@ -1,0 +1,3 @@
+/home/ahmad/Documents/project/cpp/raytracer/build/CMakeFiles/App.dir
+/home/ahmad/Documents/project/cpp/raytracer/build/CMakeFiles/edit_cache.dir
+/home/ahmad/Documents/project/cpp/raytracer/build/CMakeFiles/rebuild_cache.dir
