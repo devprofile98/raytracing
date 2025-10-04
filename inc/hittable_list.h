@@ -2,6 +2,7 @@
 #define HITTABLE_LIST_H
 
 #include "hittable.h"
+#include "interval.h"
 
 #include <memory>
 #include <vector>
@@ -20,8 +21,7 @@ public:
 
   void add(std::shared_ptr<hittable> object);
 
-  bool hit(const ray &r, double ray_tmin, double ray_tmax,
-           hit_record &rec) const override;
+  bool hit(const ray &r, const interval &ray, hit_record &rec) const override;
 };
 
 #endif

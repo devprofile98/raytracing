@@ -22,6 +22,8 @@ file(GLOB SOURCES
     "src/sphere.cpp"
     "src/hittable.cpp"
     "src/hittable_list.cpp"
+    "src/interval.cpp"
+    "src/camera.cpp"
 )
 
 

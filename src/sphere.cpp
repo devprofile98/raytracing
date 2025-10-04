@@ -1,6 +1,8 @@
 
 #include "sphere.h"
 #include "hittable.h"
+#include "interval.h"
+#include "ray.h"
 
 void hit_record::set_face_normal(const ray &r, const vec3 &outward_normal) {
   // sets the hit recorf front face field
@@ -11,8 +13,7 @@ void hit_record::set_face_normal(const ray &r, const vec3 &outward_normal) {
 sphere::sphere(const point3 &center, double radius)
     : center(center), radius(std::fmax(0, radius)) {}
 
-bool sphere::hit(const ray &r, double ray_tmin, double ray_tmax,
-                 hit_record &rec) const {
+bool sphere::hit(const ray &r, const interval &ray, hit_record &rec) const {
   vec3 oc = center - r.origin();
   auto a = r.direction().length_squared();
   auto h = dot(r.direction(), oc);
@@ -26,10 +27,16 @@ bool sphere::hit(const ray &r, double ray_tmin, double ray_tmax,
 
   // Find the nearest root that lies in the acceptable range.
   auto root = (h - sqrtd) / a;
-  if (root <= ray_tmin || ray_tmax <= root) {
+  // if (root <= ray_tmin || ray_tmax <= root) {
+  //   root = (h + sqrtd) / a;
+  //   if (root <= ray_tmin || ray_tmax <= root)
+  //     return false;
+  // }
+  if (!ray.surrounds(root)) {
     root = (h + sqrtd) / a;
-    if (root <= ray_tmin || ray_tmax <= root)
+    if (!ray.surrounds(root)) {
       return false;
+    }
   }
 
   rec.t = root;
