@@ -1,4 +1,7 @@
 #include "camera.h"
+#include "color.h"
+#include "material.h"
+#include <iostream>
 
 ray camera::get_ray(int i, int j) const {
   // Construct a camera ray originating from the origin and directed at randomly
@@ -32,7 +35,7 @@ void camera::render(const hittable &world) {
       color pixel_color(0, 0, 0);
       for (int sample = 0; sample < samples_per_pixel; sample++) {
         ray r = get_ray(i, j);
-        pixel_color += ray_color(r, world);
+        pixel_color += ray_color(r, max_depth, world);
       }
       write_color(std::cout, pixel_samples_scale * pixel_color);
     }
@@ -71,13 +74,44 @@ void camera::initialize() {
   pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 }
 
-color camera::ray_color(const ray &r, const hittable &world) const {
+// color camera::ray_color(const ray &r, int depth, const hittable &world) const
+// {
+//   // If we've exceeded the ray bounce limit, no more light is gathered.
+//   if (depth <= 0)
+//     return color(0, 0, 0);
+//
+//   hit_record rec;
+//
+//   if (world.hit(r, interval(0.001, infinity), rec)) {
+//     ray scattered;
+//     color attenuation;
+//     if (rec.mat->scatter(r, rec, attenuation, scattered))
+//       return attenuation * ray_color(scattered, depth - 1, world);
+//     return color(0, 0, 0);
+//   }
+//
+//   vec3 unit_direction = unit_vector(r.direction());
+//   auto a = 0.5 * (unit_direction.y() + 1.0);
+//   return (1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0);
+// }
+
+color camera::ray_color(const ray &r, int depth, const hittable &world) const {
+  if (depth <= 0) {
+    return color(0, 0, 0);
+  }
 
   hit_record rec;
-  if (world.hit(r, interval(0, infinity), rec)) {
-    vec3 direction = random_on_hemisphere(rec.normal);
-    return 0.5 * ray_color(ray(rec.p, direction), world);
-    // return 0.5 * (rec.normal + color(1.0, 1.0, 1.0));
+
+  if (world.hit(r, interval(.001, infinity), rec)) {
+    // vec3 direction = random_on_hemisphere(rec.normal);
+    // return 0.5 * ray_color(ray(rec.p, direction), depth - 1, world);
+    //
+    ray scattered;
+    color attenuation;
+    if (rec.mat->scatter(r, rec, attenuation, scattered)) {
+      return attenuation * ray_color(scattered, depth - 1, world);
+    }
+    return color(0, 0, 0);
   }
 
   vec3 unit_direction = unit_vector(r.direction());

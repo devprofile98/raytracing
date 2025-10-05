@@ -24,6 +24,8 @@ file(GLOB SOURCES
     "src/hittable_list.cpp"
     "src/interval.cpp"
     "src/camera.cpp"
+    "src/material.cpp"
+
 )
 
 

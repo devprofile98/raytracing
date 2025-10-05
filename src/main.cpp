@@ -5,32 +5,13 @@
 #include "hittable.h"
 #include "hittable_list.h"
 #include "interval.h"
+#include "material.h"
 #include "sphere.h"
 #include <cmath>
 #include <cstdio> // For stderr
 #include <format>
+#include <memory>
 #include <print>
-
-color ray_color(const ray &r, const hittable &world) {
-  // auto t = hit_sphere(point3(0, 0, -1), 0.5, r);
-  // if (t > 0.0) {
-  //   vec3 N = unit_vector(r.at(t) - vec3(0, 0, -1));
-  //   return 0.5 * color(N.x() + 1, N.y() + 1, N.z() + 1);
-  // }
-  hit_record rec;
-  if (world.hit(r, interval(0, infinity), rec)) {
-    return 0.5 * (rec.normal + color(1.0, 1.0, 1.0));
-  }
-
-  vec3 unit_direction = unit_vector(r.direction());
-  auto a = 0.5 * (unit_direction.y() + 1.0);
-  // std::clog << unit_direction;
-  // std::clog << std::endl;
-  return (1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0);
-  // return vec3{unit_direction.x(), unit_direction.x(), unit_direction.x()};
-
-  // return color{0.0, 0.0, 0.0};
-}
 
 int main() {
   std::println(stderr, "Welcom to my ray tracer");
@@ -38,7 +19,7 @@ int main() {
   // Image
 
   const double aspect_ratio = 16.0 / 9.0;
-  int image_width = 800;
+  int image_width = 200;
 
   // calculating image height
   int image_height = int(image_width / aspect_ratio);
@@ -46,8 +27,16 @@ int main() {
 
   // world
   hittable_list world;
-  world.add(std::make_shared<sphere>(point3(0, 0, -1), 0.5));
-  world.add(std::make_shared<sphere>(point3(0, -100.5, -1), 100));
+  auto material_ground = std::make_shared<lambertian>(color(0.8, 0.8, 0.0));
+  auto material_center = std::make_shared<lambertian>(color(0.1, 0.2, 0.5));
+  auto material_left = std::make_shared<metal>(color(0.8, 0.8, 0.8));
+  auto material_right = std::make_shared<metal>(color(0.8, 0.6, 0.2));
+
+  world.add(
+      make_shared<sphere>(point3(0.0, -100.5, -1.0), 100.0, material_ground));
+  world.add(make_shared<sphere>(point3(0.0, 0.0, -1.2), 0.5, material_center));
+  world.add(make_shared<sphere>(point3(-1.0, 0.0, -1.0), 0.5, material_left));
+  world.add(make_shared<sphere>(point3(1.0, 0.0, -1.0), 0.5, material_right));
 
   camera cam;
 

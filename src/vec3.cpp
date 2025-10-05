@@ -1,5 +1,6 @@
 
 #include "vec3.h"
+#include <cmath>
 
 vec3::vec3() : e{0, 0, 0} {}
 vec3::vec3(double e0, double e1, double e2) : e{e0, e1, e2} {}
@@ -32,6 +33,12 @@ double vec3::length() const { return std::sqrt(length_squared()); }
 
 double vec3::length_squared() const {
   return e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
+}
+
+bool vec3::near_zero() {
+  double zero = 1e-8;
+  return (std::fabs(e[0]) < zero) && (std::fabs(e[1]) < zero) &&
+         (std::fabs(e[2]) < zero);
 }
 
 vec3 vec3::random() {
